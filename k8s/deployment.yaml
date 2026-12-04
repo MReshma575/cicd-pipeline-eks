@@ -17,7 +17,7 @@ spec:
       containers:
         - name: app
           # The CI pipeline rewrites this tag to the commit SHA on every merge to main.
-          image: ghcr.io/mreshma575/cicd-demo-app:f7ffe0190f24194bfd068ab78250bf2e5aec1e32
+          image: ghcr.io/mreshma575/cicd-demo-app:8395ef9df5f91e07c4feee98d0c144a3bfc26763
           ports:
             - containerPort: 8080
           env:
