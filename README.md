@@ -63,3 +63,10 @@ curl localhost:8080/health
 CI/CD pipeline design · GitHub Actions · Jenkins · Docker (multi-stage builds) ·
 Kubernetes deployments & probes · GitOps hand-off to Argo CD · GHCR image registry ·
 test-gated delivery · immutable image tagging
+
+
+## Releases and rollback
+
+Every push to `main` that passes the tests is a release. CI builds the image and pushes it to GHCR as `ghcr.io/mreshma575/cicd-demo-app:<full commit SHA>` (it also updates `latest`, but the deployment never uses that tag). CI then rewrites the image tag in `k8s/deployment.yaml` to that SHA and commits it back as `deploy: image <sha> [skip ci]` — the `[skip ci]` marker stops that manifest commit from triggering another pipeline run, and Argo CD syncs the updated manifest to the cluster. So the image tag running in the cluster always names the exact commit it was built from, and the deploy commits in the Git history of `k8s/deployment.yaml` are the release log.
+
+To roll back, point the manifest at the previous release: revert the `deploy:` commit (or edit the image tag in `k8s/deployment.yaml` back to the previous commit's SHA) and push to `main`. Argo CD then syncs the cluster back to that image, which is still in GHCR because SHA tags are never overwritten. For an immediate in-cluster rollback, `kubectl rollout undo deployment/cicd-demo-app` returns to the previous ReplicaSet — but also revert the manifest in Git, since Git is the desired state Argo CD syncs from.
